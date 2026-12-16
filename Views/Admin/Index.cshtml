@@ -1,0 +1,40 @@
+@{
+    ViewData["Title"] = "Admin dashboard";
+    bool aiFailure = (bool)ViewBag.AiFailure;
+}
+<h2 class="mb-4">Admin dashboard</h2>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-2"><div class="card card-body"><div class="stat">@ViewBag.ProductCount</div><div class="text-muted small">Visible products</div></div></div>
+    <div class="col-6 col-lg-2"><div class="card card-body"><div class="stat">@ViewBag.HiddenCount</div><div class="text-muted small">Hidden products</div></div></div>
+    <div class="col-6 col-lg-2"><div class="card card-body"><div class="stat text-danger">@ViewBag.OutOfStock</div><div class="text-muted small">Out of stock</div></div></div>
+    <div class="col-6 col-lg-2"><div class="card card-body"><div class="stat">@ViewBag.OrderCount</div><div class="text-muted small">Orders</div></div></div>
+    <div class="col-6 col-lg-2"><div class="card card-body"><div class="stat">@ViewBag.PendingCount</div><div class="text-muted small">Pending</div></div></div>
+    <div class="col-6 col-lg-2"><div class="card card-body"><div class="stat">@(((decimal)ViewBag.Revenue).ToString("C0"))</div><div class="text-muted small">Revenue</div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="list-group">
+            <a class="list-group-item list-group-item-action" asp-action="Products"><i class="bi bi-box-seam"></i> Manage products, stock, prices &amp; discounts</a>
+            <a class="list-group-item list-group-item-action" asp-action="Categories"><i class="bi bi-tags"></i> Manage categories</a>
+            <a class="list-group-item list-group-item-action" asp-action="Orders"><i class="bi bi-receipt"></i> Orders &amp; status updates</a>
+            <a class="list-group-item list-group-item-action" asp-action="Customers"><i class="bi bi-people"></i> Registered customers</a>
+            <a class="list-group-item list-group-item-action" asp-action="ConcurrencyDemo"><i class="bi bi-lightning"></i> Concurrency demo (last unit)</a>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-body @(aiFailure ? "border-danger" : "")">
+            <h5>AI outage simulation</h5>
+            <p class="small text-muted">
+                When ON, the server answers chat requests with <code>HTTP 503</code> as if the AI API were down.
+                Use it at the defense to show that the shop keeps working.
+                (Alternatively set <code>Ai:BaseUrl</code> to an unreachable address.)
+            </p>
+            <form method="post" asp-action="ToggleAiFailure">
+                <button class="btn @(aiFailure ? "btn-danger" : "btn-outline-danger")" type="submit">
+                    @(aiFailure ? "Simulation is ON – turn off" : "Turn simulation ON")
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

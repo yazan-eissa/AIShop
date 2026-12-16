@@ -1,0 +1,31 @@
+@model ConcurrencyDemoResult?
+@{
+    ViewData["Title"] = "Concurrency demo";
+}
+<h2>Concurrency demo: two customers, the last units</h2>
+<p class="text-muted">
+    Two different customer accounts try to buy <strong>all remaining units</strong> of the selected product at exactly the same
+    moment, each on its own database connection. Thanks to the conditional
+    <code>UPDATE "Products" SET "Stock" = "Stock" - :qty WHERE "Id" = :id AND "Stock" &gt;= :qty</code>
+    inside a transaction, only one purchase can succeed and stock never becomes negative.
+    <br /><strong>Note:</strong> the successful attempt creates a real order and reduces stock.
+</p>
+
+<form method="post" asp-action="ConcurrencyDemo" class="d-flex gap-2 mb-4">
+    <select class="form-select w-auto" name="productId" asp-items="ViewBag.Products"></select>
+    <button class="btn btn-danger" type="submit"><i class="bi bi-lightning"></i> Run simultaneous purchases</button>
+</form>
+
+@if (Model != null)
+{
+    <div class="card card-body">
+        <h5>@Model.ProductName</h5>
+        <p>Stock before: <strong>@Model.StockBefore</strong> &rarr; stock after: <strong>@Model.StockAfter</strong></p>
+        <ul class="mb-0">
+            @foreach (var a in Model.Attempts)
+            {
+                <li class="@(a.Contains("SUCCESS") ? "text-success" : "text-danger")">@a</li>
+            }
+        </ul>
+    </div>
+}

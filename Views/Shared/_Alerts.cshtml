@@ -1,0 +1,10 @@
+@foreach (var (key, css) in new[] { ("Success", "success"), ("Error", "danger"), ("Info", "info") })
+{
+    if (TempData[key] is string msg && !string.IsNullOrEmpty(msg))
+    {
+        <div class="alert alert-@css alert-dismissible fade show" role="alert">
+            @msg
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+}

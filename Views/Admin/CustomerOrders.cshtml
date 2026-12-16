@@ -1,0 +1,22 @@
+@model List<Order>
+@{
+    var customer = (ApplicationUser)ViewBag.Customer;
+    ViewData["Title"] = $"Orders of {customer.FullName}";
+}
+<h2 class="mb-1">@customer.FullName</h2>
+<p class="text-muted">@customer.Email</p>
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">This customer has no orders.</div>
+}
+@foreach (var o in Model)
+{
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between">
+            <span><a asp-action="OrderDetails" asp-route-id="@o.Id">Order #@o.Id</a> &middot; @o.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+            <partial name="_OrderStatusBadge" model="o.Status" />
+        </div>
+        <div class="card-body"><partial name="_OrderItemsTable" model="o" /></div>
+    </div>
+}
+<a class="btn btn-link px-0" asp-action="Customers">&larr; All customers</a>

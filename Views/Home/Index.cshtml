@@ -1,0 +1,46 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+}
+<div class="p-5 mb-4 bg-dark text-white rounded-3">
+    <h1 class="display-5 fw-bold">Electronics, with an AI that knows our shelves.</h1>
+    <p class="lead mb-1">
+        We currently have <strong>@Model.ProductCount</strong> products in our catalog.
+    </p>
+    <p class="mb-4 text-white-50">Not sure what to pick? Click <em>Ask AI</em> and describe what you need.</p>
+    <a class="btn btn-primary btn-lg" asp-controller="Products" asp-action="Index">Browse the catalog</a>
+</div>
+
+<h4 class="mb-3">Categories</h4>
+<div class="row g-3 mb-5">
+    @foreach (var (cat, count) in Model.Categories)
+    {
+        <div class="col-6 col-md-4 col-lg">
+            <a class="card text-decoration-none h-100" asp-controller="Products" asp-action="Index" asp-route-categoryId="@cat.Id">
+                <div class="card-body">
+                    <div class="fw-semibold text-dark">@cat.Name</div>
+                    <div class="small text-muted">@count products</div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+@if (Model.OnSale.Any())
+{
+    <h4 class="mb-3"><i class="bi bi-tag text-danger"></i> On sale now</h4>
+    <div class="row g-3 mb-5">
+        @foreach (var p in Model.OnSale)
+        {
+            <div class="col-sm-6 col-lg-3"><partial name="_ProductCard" model="p" /></div>
+        }
+    </div>
+}
+
+<h4 class="mb-3"><i class="bi bi-fire text-warning"></i> Most popular</h4>
+<div class="row g-3">
+    @foreach (var p in Model.Popular)
+    {
+        <div class="col-sm-6 col-lg-3"><partial name="_ProductCard" model="p" /></div>
+    }
+</div>

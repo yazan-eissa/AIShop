@@ -1,0 +1,99 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+<h2 class="mb-3">Checkout</h2>
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="row g-4">
+    <div class="col-lg-5 order-lg-2">
+        <div class="card">
+            <div class="card-header">Order summary</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var l in Model.Lines)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@l.Quantity × @l.Product.Name
+                            @if (l.Product.HasActiveDiscount)
+                            {
+                                <br /><small class="text-success">Sale: <s class="text-muted">@l.Product.Price.ToString("C")</s> @l.UnitPrice.ToString("C")</small>
+                            }
+                        </span>
+                        <span>@l.LineTotal.ToString("C")</span>
+                    </li>
+                }
+                @if (Model.TotalDiscount > 0)
+                {
+                    <li class="list-group-item d-flex justify-content-between text-success"><span>Discounts</span><span>-@Model.TotalDiscount.ToString("C")</span></li>
+                }
+                <li class="list-group-item d-flex justify-content-between fs-5 fw-bold"><span>Final total</span><span>@Model.Total.ToString("C")</span></li>
+            </ul>
+        </div>
+        <div class="alert alert-secondary small mt-3">
+            <strong>Simulated payment – test cards</strong> (any future expiry, any 3-digit CVV):<br />
+            <code>4242 4242 4242 4242</code> → approved<br />
+            <code>4000 0000 0000 0002</code> → declined (insufficient funds)<br />
+            <code>4000 0000 0000 0069</code> → declined (expired at issuer)<br />
+            Card numbers and CVV are never stored.
+        </div>
+    </div>
+
+    <div class="col-lg-7 order-lg-1">
+        <form method="post" asp-action="Confirm" id="checkout-form" class="card card-body">
+            @* Hidden fields: the server re-reads products and prices; these only identify the checkout. *@
+            <input type="hidden" asp-for="CheckoutId" />
+            <input type="hidden" asp-for="Mode" />
+            <input type="hidden" asp-for="BuyNowProductId" />
+            <input type="hidden" asp-for="BuyNowQuantity" />
+            <input type="hidden" asp-for="ExpectedTotal" />
+
+            <h5>Shipping</h5>
+            <div class="mb-3">
+                <label asp-for="ShippingAddress" class="form-label"></label>
+                <input asp-for="ShippingAddress" class="form-control" placeholder="Street, number, city" />
+                <span asp-validation-for="ShippingAddress" class="text-danger small"></span>
+            </div>
+
+            <h5>Payment</h5>
+            <div class="mb-3">
+                <label asp-for="CardholderName" class="form-label"></label>
+                <input asp-for="CardholderName" class="form-control" autocomplete="cc-name" />
+                <span asp-validation-for="CardholderName" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CardNumber" class="form-label"></label>
+                <input asp-for="CardNumber" class="form-control" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" maxlength="23" />
+                <span asp-validation-for="CardNumber" class="text-danger small"></span>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col">
+                    <label asp-for="Expiry" class="form-label"></label>
+                    <input asp-for="Expiry" class="form-control" placeholder="MM/YY" maxlength="5" autocomplete="off" />
+                    <span asp-validation-for="Expiry" class="text-danger small"></span>
+                </div>
+                <div class="col">
+                    <label asp-for="Cvv" class="form-label"></label>
+                    <input asp-for="Cvv" class="form-control" type="password" inputmode="numeric" maxlength="3" autocomplete="off" />
+                    <span asp-validation-for="Cvv" class="text-danger small"></span>
+                </div>
+            </div>
+            <button id="confirm-btn" type="submit" class="btn btn-success btn-lg">
+                Confirm Payment (@Model.Total.ToString("C"))
+            </button>
+            <p class="small text-muted mt-2 mb-0">
+                <i class="bi bi-lock"></i> Sent over HTTPS. Confirming twice (double-click / refresh) never creates a second order.
+            </p>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // UX only — the real protection against double orders is the unique CheckoutId on the server.
+        document.getElementById('checkout-form').addEventListener('submit', function (e) {
+            if (window.jQuery && !$(this).valid()) return;
+            document.getElementById('confirm-btn').disabled = true;
+        });
+    </script>
+}

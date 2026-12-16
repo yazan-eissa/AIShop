@@ -1,0 +1,21 @@
+@model List<CustomerSummary>
+@{
+    ViewData["Title"] = "Customers";
+}
+<h2 class="mb-3">Registered customers (@Model.Count)</h2>
+<table class="table bg-white align-middle">
+    <thead><tr><th>Name</th><th>Email</th><th>Registered</th><th>Orders</th><th>Total spent</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.FullName</td>
+            <td>@c.Email</td>
+            <td>@c.RegisteredAt.ToString("dd/MM/yyyy")</td>
+            <td>@c.OrderCount</td>
+            <td>@c.TotalSpent.ToString("C")</td>
+            <td><a class="btn btn-sm btn-outline-primary" asp-action="CustomerOrders" asp-route-id="@c.Id">Order history</a></td>
+        </tr>
+    }
+    </tbody>
+</table>

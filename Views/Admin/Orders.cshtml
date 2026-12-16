@@ -1,0 +1,30 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Orders";
+    var current = ViewBag.Status as OrderStatus?;
+}
+<h2 class="mb-3">Orders</h2>
+<div class="btn-group mb-3">
+    <a class="btn btn-sm @(current == null ? "btn-dark" : "btn-outline-dark")" asp-action="Orders">All</a>
+    @foreach (var s in Enum.GetValues<OrderStatus>())
+    {
+        <a class="btn btn-sm @(current == s ? "btn-dark" : "btn-outline-dark")" asp-action="Orders" asp-route-status="@s">@s</a>
+    }
+</div>
+<table class="table bg-white align-middle">
+    <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var o in Model)
+    {
+        <tr>
+            <td>#@o.Id</td>
+            <td>@o.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+            <td>@o.User?.FullName</td>
+            <td>@o.Items.Sum(i => i.Quantity)</td>
+            <td>@o.Total.ToString("C")</td>
+            <td><partial name="_OrderStatusBadge" model="o.Status" /></td>
+            <td><a class="btn btn-sm btn-outline-primary" asp-action="OrderDetails" asp-route-id="@o.Id">Manage</a></td>
+        </tr>
+    }
+    </tbody>
+</table>

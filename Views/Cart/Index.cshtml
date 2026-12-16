@@ -1,0 +1,82 @@
+@model List<CartLine>
+@{
+    ViewData["Title"] = "Your cart";
+    var warnings = ViewBag.Warnings as List<string> ?? new();
+    var total = Model.Sum(l => l.LineTotal);
+    var discount = Model.Sum(l => l.Discount);
+}
+<h2 class="mb-3">Your cart</h2>
+
+@foreach (var w in warnings)
+{
+    <div class="alert alert-warning">@w</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Your cart is empty. <a asp-controller="Products" asp-action="Index">Browse the catalog</a>.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle bg-white">
+            <thead>
+                <tr><th>Product</th><th>Unit price</th><th>Discount</th><th style="width:170px">Quantity</th><th class="text-end">Total</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Model)
+                {
+                    <tr>
+                        <td>
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@l.Product.Id">@l.Product.Name</a>
+                            <div class="small text-muted">In stock: @l.Product.Stock</div>
+                        </td>
+                        <td>
+                            @if (l.Product.HasActiveDiscount)
+                            {
+                                <span class="price-old">@l.Product.Price.ToString("C")</span>
+                            }
+                            @l.UnitPrice.ToString("C")
+                        </td>
+                        <td>@(l.Discount > 0 ? "-" + l.Discount.ToString("C") : "—")</td>
+                        <td>
+                            <form method="post" asp-action="Update" class="d-flex gap-1">
+                                <input type="hidden" name="productId" value="@l.Product.Id" />
+                                <input class="form-control form-control-sm" type="number" name="quantity" value="@l.Quantity" min="0" max="@CartService.MaxPerLine" />
+                                <button class="btn btn-sm btn-outline-secondary" type="submit">Update</button>
+                            </form>
+                        </td>
+                        <td class="text-end">@l.LineTotal.ToString("C")</td>
+                        <td>
+                            <form method="post" asp-action="Remove">
+                                <input type="hidden" name="productId" value="@l.Product.Id" />
+                                <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                @if (discount > 0)
+                {
+                    <tr><td colspan="4" class="text-end">You save</td><td class="text-end text-success">-@discount.ToString("C")</td><td></td></tr>
+                }
+                <tr><th colspan="4" class="text-end">Total</th><th class="text-end">@total.ToString("C")</th><th></th></tr>
+            </tfoot>
+        </table>
+    </div>
+    <div class="text-end">
+        @if (User.IsInRole(Roles.Customer))
+        {
+            <a class="btn btn-success btn-lg" asp-controller="Checkout" asp-action="Index">Proceed to checkout</a>
+        }
+        else if (User.Identity?.IsAuthenticated != true)
+        {
+            <a class="btn btn-success btn-lg" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Checkout">Log in to check out</a>
+        }
+        else
+        {
+            <div class="text-muted">Administrator accounts cannot place orders.</div>
+        }
+    </div>
+}

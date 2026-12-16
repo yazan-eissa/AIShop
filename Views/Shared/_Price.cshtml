@@ -1,0 +1,11 @@
+@model Product
+@if (Model.HasActiveDiscount)
+{
+    <span class="price-old">@Model.Price.ToString("C")</span>
+    <span class="price-now">@Model.CurrentPrice.ToString("C")</span>
+    <span class="badge bg-danger ms-1">-@(Math.Round((1 - Model.CurrentPrice / Model.Price) * 100))%</span>
+}
+else
+{
+    <span class="fw-bold">@Model.Price.ToString("C")</span>
+}

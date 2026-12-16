@@ -1,0 +1,8 @@
+@model Order
+@{
+    ViewData["Title"] = $"Order #{Model.Id}";
+}
+<h2 class="mb-1">Order #@Model.Id</h2>
+<p class="text-muted">Placed on @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm") &middot; Status: <partial name="_OrderStatusBadge" model="Model.Status" /></p>
+<partial name="_OrderItemsTable" model="Model" />
+<a class="btn btn-link mt-3 px-0" asp-action="Index">&larr; Back to my orders</a>

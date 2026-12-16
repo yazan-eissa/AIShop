@@ -1,0 +1,12 @@
+@model OrderStatus
+@{
+    var css = Model switch
+    {
+        OrderStatus.Pending => "bg-secondary",
+        OrderStatus.Processing => "bg-info text-dark",
+        OrderStatus.Shipped => "bg-primary",
+        OrderStatus.Delivered => "bg-success",
+        _ => "bg-light text-dark",
+    };
+}
+<span class="badge @css">@Model</span>

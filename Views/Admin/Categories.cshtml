@@ -1,0 +1,39 @@
+@model List<Category>
+@{
+    ViewData["Title"] = "Categories";
+    var counts = (Dictionary<int, int>)ViewBag.Counts;
+}
+<h2 class="mb-3">Categories</h2>
+<table class="table bg-white align-middle">
+    <thead><tr><th>Name</th><th>Description</th><th>Products</th><th style="width:120px"></th></tr></thead>
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td colspan="2">
+                <form method="post" asp-action="SaveCategory" class="d-flex gap-2">
+                    <input type="hidden" name="Id" value="@c.Id" />
+                    <input class="form-control form-control-sm" name="Name" value="@c.Name" maxlength="60" required />
+                    <input class="form-control form-control-sm" name="Description" value="@c.Description" maxlength="300" />
+                    <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+                </form>
+            </td>
+            <td>@counts.GetValueOrDefault(c.Id)</td>
+            <td>
+                <form method="post" asp-action="DeleteCategory" onsubmit="return confirm('Delete this category?');">
+                    <input type="hidden" name="id" value="@c.Id" />
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<h5>Add a category</h5>
+<form method="post" asp-action="SaveCategory" class="d-flex gap-2 card card-body flex-row">
+    <input type="hidden" name="Id" value="0" />
+    <input class="form-control" name="Name" placeholder="Name" maxlength="60" required />
+    <input class="form-control" name="Description" placeholder="Description (optional)" maxlength="300" />
+    <button class="btn btn-success" type="submit">Add</button>
+</form>

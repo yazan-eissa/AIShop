@@ -1,0 +1,8 @@
+@{
+    ViewData["Title"] = $"Error {ViewData["Code"]}";
+}
+<div class="text-center py-5">
+    <div class="display-1 fw-bold text-secondary">@ViewData["Code"]</div>
+    <p class="lead">@ViewData["Message"]</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Back to the shop</a>
+</div>

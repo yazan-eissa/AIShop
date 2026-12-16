@@ -1,0 +1,49 @@
+@model List<Product>
+@{
+    ViewData["Title"] = "Manage products";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Products (@Model.Count)</h2>
+    <a class="btn btn-success" asp-action="CreateProduct"><i class="bi bi-plus-lg"></i> New product</a>
+</div>
+<div class="table-responsive">
+<table class="table table-sm bg-white align-middle">
+    <thead>
+        <tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th style="width:190px">Adjust stock</th><th>Status</th><th style="width:220px"></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var p in Model)
+    {
+        <tr class="@(p.IsHidden ? "table-secondary" : "")">
+            <td><a asp-controller="Products" asp-action="Details" asp-route-id="@p.Id">@p.Name</a></td>
+            <td>@p.Category?.Name</td>
+            <td><partial name="_Price" model="p" /></td>
+            <td class="@(p.Stock == 0 ? "text-danger fw-bold" : "")">@p.Stock</td>
+            <td>
+                <form method="post" asp-action="AdjustStock" class="d-flex gap-1">
+                    <input type="hidden" name="id" value="@p.Id" />
+                    <input class="form-control form-control-sm" type="number" name="delta" placeholder="+10 / -2" required />
+                    <button class="btn btn-sm btn-outline-primary" type="submit">Apply</button>
+                </form>
+            </td>
+            <td>
+                @if (p.IsHidden) { <span class="badge bg-secondary">Hidden</span> }
+                else { <span class="badge bg-success">Visible</span> }
+                @if (p.HasActiveDiscount) { <span class="badge bg-danger">Sale</span> }
+            </td>
+            <td class="text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary" asp-action="EditProduct" asp-route-id="@p.Id">Edit</a>
+                <form method="post" asp-action="ToggleHidden" class="d-inline">
+                    <input type="hidden" name="id" value="@p.Id" />
+                    <button class="btn btn-sm btn-outline-warning" type="submit">@(p.IsHidden ? "Show" : "Hide")</button>
+                </form>
+                <form method="post" asp-action="DeleteProduct" class="d-inline" onsubmit="return confirm('Remove this product from the shop?');">
+                    <input type="hidden" name="id" value="@p.Id" />
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>

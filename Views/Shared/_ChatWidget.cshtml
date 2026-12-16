@@ -1,0 +1,24 @@
+<button id="chat-toggle" class="btn btn-primary rounded-pill shadow chat-toggle" type="button" aria-controls="chat-panel">
+    <i class="bi bi-robot"></i> Ask AI
+</button>
+
+<section id="chat-panel" class="chat-panel card shadow-lg d-none" aria-label="AI shopping assistant">
+    <div class="card-header d-flex align-items-center justify-content-between bg-primary text-white">
+        <span><i class="bi bi-robot"></i> AI shopping assistant</span>
+        <span>
+            <button id="chat-reset" class="btn btn-sm btn-outline-light" type="button" title="New conversation"><i class="bi bi-arrow-counterclockwise"></i></button>
+            <button id="chat-close" class="btn btn-sm btn-outline-light" type="button" title="Close"><i class="bi bi-x-lg"></i></button>
+        </span>
+    </div>
+    <div id="chat-messages" class="card-body chat-messages">
+        <div class="chat-msg bot">
+            Hi! Ask me about our products, for example:<br />
+            <em>“Laptop under $800 with 16 GB RAM”</em>, <em>“Compare the iPhone 15 and the Galaxy S24”</em>,
+            or <em>“Does the Sony WH-1000XM5 have noise cancelling?”</em>
+        </div>
+    </div>
+    <form id="chat-form" class="card-footer d-flex gap-2" autocomplete="off">
+        <input id="chat-input" class="form-control" maxlength="500" placeholder="Type your question…" aria-label="Your question" />
+        <button id="chat-send" class="btn btn-primary" type="submit"><i class="bi bi-send"></i></button>
+    </form>
+</section>

@@ -1,0 +1,93 @@
+@model Product
+@{
+    bool isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "New product" : $"Edit {Model.Name}";
+}
+<h2 class="mb-3">@ViewData["Title"]</h2>
+<form method="post" asp-action="@(isNew ? "CreateProduct" : "EditProduct")"
+      enctype="multipart/form-data" class="card card-body">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    @if (!isNew)
+    {
+        <input type="hidden" asp-for="Id" />
+    }
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CategoryId" class="form-label"></label>
+            <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
+                <option value="0">— choose —</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Price" class="form-label">Price ($)</label>
+            <input asp-for="Price" class="form-control" type="number" step="0.01" min="0.01" />
+            <span asp-validation-for="Price" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Stock" class="form-label"></label>
+            @if (isNew)
+            {
+                <input asp-for="Stock" class="form-control" type="number" min="0" />
+                <span asp-validation-for="Stock" class="text-danger small"></span>
+            }
+            else
+            {
+                <input class="form-control" value="@Model.Stock" disabled />
+                <div class="form-text">Use “Adjust stock” on the products list to replenish.</div>
+            }
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <div class="form-check">
+                <input asp-for="IsHidden" class="form-check-input" />
+                <label asp-for="IsHidden" class="form-check-label">Hidden from catalog &amp; AI</label>
+            </div>
+        </div>
+        <div class="col-12">
+            <label asp-for="Specifications" class="form-label"></label>
+            <textarea asp-for="Specifications" class="form-control font-monospace" rows="6" placeholder="RAM: 16 GB&#10;Storage: 512 GB SSD&#10;Battery: up to 12 hours"></textarea>
+            <div class="form-text">One “Key: Value” per line. The AI assistant only uses what is written here and in the description.</div>
+            <span asp-validation-for="Specifications" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ImageUrl" class="form-label"></label>
+            <input asp-for="ImageUrl" class="form-control" placeholder="/images/products/... or https://..." />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="imageFile">…or upload an image (JPG/PNG/WEBP/GIF, max 2 MB)</label>
+            <input class="form-control" type="file" id="imageFile" name="imageFile" accept=".jpg,.jpeg,.png,.webp,.gif" />
+        </div>
+
+        <div class="col-12"><hr /><h5>Discount <small class="text-muted">(optional, max 7 days)</small></h5></div>
+        <div class="col-md-4">
+            <label asp-for="DiscountPrice" class="form-label">Discounted price ($)</label>
+            <input asp-for="DiscountPrice" class="form-control" type="number" step="0.01" min="0.01" />
+            <span asp-validation-for="DiscountPrice" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="DiscountStart" class="form-label"></label>
+            <input asp-for="DiscountStart" class="form-control" type="datetime-local" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="DiscountEnd" class="form-label"></label>
+            <input asp-for="DiscountEnd" class="form-control" type="datetime-local" />
+            <span asp-validation-for="DiscountEnd" class="text-danger small"></span>
+        </div>
+        <div class="col-12 small text-muted">Leave all three discount fields empty to remove a discount.</div>
+    </div>
+    <div class="mt-4">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <a class="btn btn-link" asp-action="Products">Cancel</a>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,24 @@
+@model Order
+@{
+    ViewData["Title"] = $"Order #{Model.Id}";
+}
+<h2 class="mb-1">Order #@Model.Id</h2>
+<p class="text-muted">
+    @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm") &middot;
+    <a asp-action="CustomerOrders" asp-route-id="@Model.UserId">@Model.User?.FullName</a> (@Model.User?.Email)
+</p>
+
+<form method="post" asp-action="UpdateOrderStatus" class="d-flex gap-2 align-items-center mb-4">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <label class="form-label mb-0" for="status">Status:</label>
+    <select class="form-select w-auto" id="status" name="status">
+        @foreach (var s in Enum.GetValues<OrderStatus>())
+        {
+            <option value="@s" selected="@(Model.Status == s)">@s</option>
+        }
+    </select>
+    <button class="btn btn-primary" type="submit">Update status</button>
+</form>
+
+<partial name="_OrderItemsTable" model="Model" />
+<a class="btn btn-link mt-3 px-0" asp-action="Orders">&larr; All orders</a>
