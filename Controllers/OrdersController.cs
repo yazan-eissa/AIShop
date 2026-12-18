@@ -1,3 +1,8 @@
+// ======================================================================
+// קובץ: Controllers/OrdersController.cs
+// Controller של "ההזמנות שלי" ללקוח המחובר.
+// ======================================================================
+
 using System.Security.Claims;
 using AIShop.Data;
 using AIShop.Models;
@@ -11,10 +16,12 @@ namespace AIShop.Controllers;
 public class OrdersController : Controller
 {
     private readonly AppDbContext _db;
+    /// <summary>מקבל את ה-DbContext דרך Dependency Injection.</summary>
     public OrdersController(AppDbContext db) => _db = db;
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
+    /// <summary>מציג רק את ההזמנות של הלקוח המחובר.</summary>
     [HttpGet]
     public async Task<IActionResult> Index()
     {
@@ -25,6 +32,7 @@ public class OrdersController : Controller
         return View(orders);
     }
 
+    /// <summary>פרטי הזמנה: 404 אם לא קיימת, 403 אם היא של לקוח אחר.</summary>
     [HttpGet]
     public async Task<IActionResult> Details(int id)
     {

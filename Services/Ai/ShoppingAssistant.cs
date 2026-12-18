@@ -1,3 +1,9 @@
+// ======================================================================
+// קובץ: Services/Ai/ShoppingAssistant.cs
+// עוזר הקניות: שולף מוצרים מהמסד, שולח אותם עם השאלה ל-AI,
+// מאמת את מזהי המוצרים שחזרו ומחזיר פרטים מהמסד בלבד.
+// ======================================================================
+
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -55,6 +61,7 @@ public class ShoppingAssistant
     private readonly IHttpContextAccessor _http;
     private readonly ILogger<ShoppingAssistant> _log;
 
+    /// <summary>מקבל את המסד, לקוח ה-AI וה-HttpContext (להיסטוריה ב-Session).</summary>
     public ShoppingAssistant(AppDbContext db, AiChatClient ai, IHttpContextAccessor http, ILogger<ShoppingAssistant> log)
     {
         _db = db;
@@ -63,6 +70,7 @@ public class ShoppingAssistant
         _log = log;
     }
 
+    /// <summary>הזרימה המלאה: שליפת מוצרים → פרומפט → קריאה ל-AI → אימות מזהים (עד 3, במלאי, בתקציב) → תשובה.</summary>
     public async Task<ChatResponseDto> AskAsync(string question, CancellationToken ct)
     {
         // ---- 1. Retrieve candidate products from the DB ----
@@ -123,11 +131,13 @@ public class ShoppingAssistant
         };
     }
 
+    /// <summary>מוחק את היסטוריית השיחה מה-Session.</summary>
     public void ClearHistory() => _http.HttpContext?.Session.Remove(HistoryKey);
 
     // =====================================================================
     // Retrieval: simple keyword / category / budget scoring (no vector DB needed)
     // =====================================================================
+    /// <summary>בוחר אילו מוצרים לשלוח ל-AI: כולם אם יש עד 40, אחרת ה-40 הרלוונטיים ביותר לפי מילים בשאלה.</summary>
     private async Task<List<Product>> RetrieveCandidatesAsync(string question, CancellationToken ct)
     {
         var all = await _db.Products.AsNoTracking().Include(p => p.Category)
@@ -151,6 +161,7 @@ public class ShoppingAssistant
         return all.OrderByDescending(Score).ThenByDescending(p => p.Stock > 0).Take(MaxProductsInPrompt).ToList();
     }
 
+    /// <summary>ממיר את המוצרים לשורות JSON קצרות בשביל הפרומפט.</summary>
     private static string SerializeProducts(IEnumerable<Product> products)
     {
         var sb = new StringBuilder();
@@ -171,7 +182,7 @@ public class ShoppingAssistant
         return sb.ToString();
     }
 
-    /// <summary>Extracts a maximum budget like "under $800", "below 1,200", "up to 500 dollars", "budget of $300".</summary>
+    /// <summary>מזהה תקציב בשאלה ("under $800") כדי לסנן המלצות יקרות מדי.</summary>
     public static decimal? ExtractBudget(string question)
     {
         // The negative look-ahead skips non-money numbers such as "up to 18 hours" or "max 16 GB".
@@ -190,8 +201,10 @@ public class ShoppingAssistant
     // =====================================================================
     // AI response parsing (defensive: models sometimes wrap JSON in text/markdown)
     // =====================================================================
+    /// <summary>התשובה של ה-AI אחרי פענוח: סוג, טקסט ומזהי מוצרים.</summary>
     private record ParsedAi(string Type, string Answer, List<int> ProductIds);
 
+    /// <summary>מפענח את ה-JSON שה-AI החזיר, גם אם הוא עטוף בטקסט נוסף.</summary>
     private ParsedAi ParseAiJson(string raw)
     {
         var start = raw.IndexOf('{');
@@ -226,12 +239,14 @@ public class ShoppingAssistant
     // =====================================================================
     // Conversation history (bonus): last few turns kept in the session
     // =====================================================================
+    /// <summary>טוען את היסטוריית השיחה מה-Session.</summary>
     private List<ChatMessage> LoadHistory()
     {
         var json = _http.HttpContext?.Session.GetString(HistoryKey);
         return string.IsNullOrEmpty(json) ? new() : JsonSerializer.Deserialize<List<ChatMessage>>(json) ?? new();
     }
 
+    /// <summary>שומר את השאלה והתשובה ב-Session (עד 6 הודעות אחרונות).</summary>
     private void SaveHistory(string question, string answer)
     {
         var session = _http.HttpContext?.Session;

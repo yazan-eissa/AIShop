@@ -1,3 +1,8 @@
+// ======================================================================
+// קובץ: Models/Entities.cs
+// הישויות (Model) שנשמרות ב-Oracle: מוצר, קטגוריה, משתמש, עגלה, הזמנה ופריט בהזמנה.
+// ======================================================================
+
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.AspNetCore.Identity;
@@ -98,6 +103,7 @@ public class Product : IValidatableObject
     [NotMapped]
     public bool IsAvailable => !IsHidden && !IsDeleted && Stock > 0;
 
+    /// <summary>ולידציה של ההנחה: מחיר מוזל בין 0 למחיר הרגיל, סיום אחרי התחלה, ולכל היותר 7 ימים.</summary>
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         bool anyDiscountField = DiscountPrice.HasValue || DiscountStart.HasValue || DiscountEnd.HasValue;

@@ -1,3 +1,9 @@
+// ======================================================================
+// קובץ: Services/OrderService.cs
+// לוגיקת ה-Checkout: תמחור מחדש בשרת, הורדת מלאי אטומית בטרנזקציה,
+// מניעת הזמנה כפולה (CheckoutId ייחודי) וביטול הורדת המלאי כשהתשלום נכשל.
+// ======================================================================
+
 using AIShop.Data;
 using AIShop.Models;
 using Microsoft.EntityFrameworkCore;
@@ -5,8 +11,10 @@ using Oracle.ManagedDataAccess.Client;
 
 namespace AIShop.Services;
 
+/// <summary>פריט לתשלום: מזהה מוצר וכמות.</summary>
 public record CheckoutItem(int ProductId, int Quantity);
 
+/// <summary>כל מה שצריך כדי ליצור הזמנה: לקוח, CheckoutId, פריטים, כתובת ופרטי תשלום.</summary>
 public record PlaceOrderRequest(
     string UserId,
     string CheckoutId,
@@ -16,6 +24,7 @@ public record PlaceOrderRequest(
     PaymentInput Payment,
     bool ClearCartOnSuccess);
 
+/// <summary>תוצאת יצירת ההזמנה: הצלחה, מזהה ההזמנה, שגיאות, והאם כבר טופלה קודם.</summary>
 public record PlaceOrderResult(bool Success, int? OrderId, List<string> Errors, bool AlreadyProcessed = false)
 {
     public static PlaceOrderResult Fail(params string[] errors) => new(false, null, errors.ToList());
@@ -39,6 +48,7 @@ public class OrderService
     private readonly PaymentSimulator _payments;
     private readonly ILogger<OrderService> _log;
 
+    /// <summary>מקבל את המסד, סימולטור התשלום וה-Logger דרך Dependency Injection.</summary>
     public OrderService(AppDbContext db, PaymentSimulator payments, ILogger<OrderService> log)
     {
         _db = db;
@@ -46,7 +56,7 @@ public class OrderService
         _log = log;
     }
 
-    /// <summary>Re-reads current products from the DB and prices them (used by checkout page and by PlaceOrder).</summary>
+    /// <summary>קורא את המוצרים מהמסד ומחשב מחירים עדכניים; מחזיר שגיאות על מוצר שלא זמין או מלאי חסר.</summary>
     public async Task<(List<CartLine> Lines, List<string> Errors)> PriceItemsAsync(List<CheckoutItem> items)
     {
         var errors = new List<string>();
@@ -72,6 +82,7 @@ public class OrderService
         return (lines, errors);
     }
 
+    /// <summary>יוצר הזמנה: idempotency → תמחור → ולידציה → טרנזקציה (UPDATE מותנה למלאי, חיוב, שמירה) → COMMIT או ROLLBACK.</summary>
     public async Task<PlaceOrderResult> PlaceOrderAsync(PlaceOrderRequest req)
     {
         // ---- 0. Idempotency: was this checkout already completed? ----
@@ -166,10 +177,12 @@ public class OrderService
         }
     }
 
+    /// <summary>מחפש הזמנה קיימת עם אותו CheckoutId (לזיהוי שליחה כפולה).</summary>
     private Task<int?> FindByCheckoutIdAsync(string checkoutId, string userId) =>
         _db.Orders.Where(o => o.CheckoutId == checkoutId && o.UserId == userId)
             .Select(o => (int?)o.Id).FirstOrDefaultAsync();
 
+    /// <summary>בודק אם השגיאה היא ORA-00001 (הפרת אינדקס ייחודי).</summary>
     private static bool IsUniqueViolation(DbUpdateException ex) =>
         ex.InnerException is OracleException { Number: 1 }; // ORA-00001: unique constraint violated
 }

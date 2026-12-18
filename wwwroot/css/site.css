@@ -1,3 +1,4 @@
+/* קובץ: wwwroot/css/site.css — עיצוב האתר: כרטיסי מוצר, מחירים וחלון הצ'אט */
 body { background: #f6f7fb; }
 .product-card { transition: box-shadow .15s ease, transform .15s ease; }
 .product-card:hover { box-shadow: 0 .5rem 1rem rgba(0,0,0,.08); transform: translateY(-2px); }

@@ -1,3 +1,9 @@
+// ======================================================================
+// קובץ: Data/SeedData.cs
+// נתוני התחלה: תפקידים, משתמשי דמו, קטגוריות, 30 מוצרים (מ-seed-products.json) והזמנות היסטוריות.
+// רץ בכל הפעלה, אבל מוסיף נתונים רק אם הטבלאות ריקות.
+// ======================================================================
+
 using System.Text.Json;
 using AIShop.Models;
 using Microsoft.AspNetCore.Identity;
@@ -15,11 +21,15 @@ public static class SeedData
     public const string AdminPassword = "Admin#2027";
     public const string CustomerPassword = "Customer#2027";
 
+    /// <summary>שורת קטגוריה כפי שהיא כתובה בקובץ ה-JSON.</summary>
     private record SeedCategory(string name, string? description);
+    /// <summary>שורת מוצר כפי שהיא כתובה בקובץ ה-JSON.</summary>
     private record SeedProduct(string slug, string name, string category, decimal price, int stock,
                                string description, string? specs, decimal? discountPrice);
+    /// <summary>מבנה קובץ seed-products.json כולו.</summary>
     private record SeedFile(List<SeedCategory> categories, List<SeedProduct> products);
 
+    /// <summary>יוצר תפקידים, משתמשים, קטלוג והזמנות היסטוריות אם עדיין לא קיימים.</summary>
     public static async Task InitializeAsync(IServiceProvider services, string contentRoot)
     {
         var db = services.GetRequiredService<AppDbContext>();
@@ -122,6 +132,7 @@ public static class SeedData
         }
     }
 
+    /// <summary>יוצר משתמש (אם לא קיים) ומשייך אותו לתפקיד.</summary>
     private static async Task<ApplicationUser> EnsureUserAsync(UserManager<ApplicationUser> um,
         string email, string fullName, string password, string role)
     {

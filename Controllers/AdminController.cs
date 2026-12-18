@@ -1,3 +1,8 @@
+// ======================================================================
+// קובץ: Controllers/AdminController.cs
+// Controller של ממשק הניהול. כל הפעולות דורשות תפקיד Admin.
+// ======================================================================
+
 using AIShop.Data;
 using AIShop.Models;
 using AIShop.Services;
@@ -23,6 +28,7 @@ public class AdminController : Controller
     private readonly IWebHostEnvironment _env;
     private readonly IServiceScopeFactory _scopes;
 
+    /// <summary>מקבל את המסד, Identity, מתג תקלת ה-AI ועוד שירותים דרך Dependency Injection.</summary>
     public AdminController(AppDbContext db, UserManager<ApplicationUser> users, AiDemoState aiDemo,
         IWebHostEnvironment env, IServiceScopeFactory scopes)
     {
@@ -34,6 +40,7 @@ public class AdminController : Controller
     }
 
     // ===================== Dashboard =====================
+    /// <summary>דשבורד: מספרי מוצרים, הזמנות והכנסות, ומצב סימולציית תקלת ה-AI.</summary>
     public async Task<IActionResult> Index()
     {
         ViewBag.ProductCount = await _db.Products.Visible().CountAsync();
@@ -46,6 +53,7 @@ public class AdminController : Controller
         return View();
     }
 
+    /// <summary>POST — מדליק/מכבה סימולציה של תקלת AI (לצורך ההדגמה בהגנה).</summary>
     [HttpPost, ValidateAntiForgeryToken]
     public IActionResult ToggleAiFailure()
     {
@@ -57,6 +65,7 @@ public class AdminController : Controller
     }
 
     // ===================== Products =====================
+    /// <summary>רשימת כל המוצרים (כולל מוסתרים) לניהול.</summary>
     public async Task<IActionResult> Products()
     {
         var products = await _db.Products.Include(p => p.Category)
@@ -64,6 +73,7 @@ public class AdminController : Controller
         return View(products);
     }
 
+    /// <summary>GET — טופס הוספת מוצר.</summary>
     [HttpGet]
     public async Task<IActionResult> CreateProduct()
     {
@@ -71,6 +81,7 @@ public class AdminController : Controller
         return View("ProductForm", new Product());
     }
 
+    /// <summary>POST — מאמת ושומר מוצר חדש, כולל העלאת תמונה.</summary>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateProduct(
         [Bind("Name,Description,ImageUrl,CategoryId,Price,Stock,Specifications,DiscountPrice,DiscountStart,DiscountEnd,IsHidden")] Product product,
@@ -92,6 +103,7 @@ public class AdminController : Controller
         return RedirectToAction(nameof(Products));
     }
 
+    /// <summary>GET — טופס עריכת מוצר קיים.</summary>
     [HttpGet]
     public async Task<IActionResult> EditProduct(int id)
     {
@@ -101,7 +113,7 @@ public class AdminController : Controller
         return View("ProductForm", product);
     }
 
-    /// <summary>Stock is NOT edited here (use Adjust stock) so a purchase in progress cannot be overwritten.</summary>
+    /// <summary>POST — שומר שינויים במוצר (מחיר, מפרט, הנחה). המלאי לא נערך כאן כדי לא לדרוס קניות.</summary>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> EditProduct(int id,
         [Bind("Id,Name,Description,ImageUrl,CategoryId,Price,Specifications,DiscountPrice,DiscountStart,DiscountEnd,IsHidden")] Product input,
@@ -137,7 +149,7 @@ public class AdminController : Controller
         return RedirectToAction(nameof(Products));
     }
 
-    /// <summary>Replenish (positive) or correct (negative) stock atomically; the result may never go below 0.</summary>
+    /// <summary>POST — מוסיף/מוריד מלאי בפקודת UPDATE אחת; נדחה אם המלאי היה יורד מתחת ל-0.</summary>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> AdjustStock(int id, int delta)
     {
@@ -157,6 +169,7 @@ public class AdminController : Controller
         return RedirectToAction(nameof(Products));
     }
 
+    /// <summary>POST — מסתיר/מחזיר מוצר מהקטלוג ומה-AI.</summary>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleHidden(int id)
     {
@@ -170,10 +183,7 @@ public class AdminController : Controller
         return RedirectToAction(nameof(Products));
     }
 
-    /// <summary>
-    /// Products that were never ordered are deleted; products that appear in orders are soft-deleted
-    /// (IsDeleted = true) so that order history stays intact. Either way they leave the catalog and the AI.
-    /// </summary>
+    /// <summary>POST — מוחק מוצר; אם הוא מופיע בהזמנות, מחיקה רכה (IsDeleted) כדי לשמור את ההיסטוריה.</summary>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteProduct(int id)
     {
@@ -196,6 +206,7 @@ public class AdminController : Controller
     }
 
     // ===================== Categories =====================
+    /// <summary>רשימת הקטגוריות עם מספר המוצרים בכל אחת.</summary>
     public async Task<IActionResult> Categories()
     {
         var list = await _db.Categories.OrderBy(c => c.Name)
@@ -205,6 +216,7 @@ public class AdminController : Controller
         return View(await _db.Categories.OrderBy(c => c.Name).ToListAsync());
     }
 
+    /// <summary>POST — יוצר או מעדכן קטגוריה (שם ייחודי).</summary>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveCategory([Bind("Id,Name,Description")] Category input)
     {
@@ -234,6 +246,7 @@ public class AdminController : Controller
         return RedirectToAction(nameof(Categories));
     }
 
+    /// <summary>POST — מוחק קטגוריה רק אם אין בה מוצרים ונשארות לפחות 4.</summary>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteCategory(int id)
     {
@@ -253,6 +266,7 @@ public class AdminController : Controller
     }
 
     // ===================== Customers =====================
+    /// <summary>רשימת הלקוחות עם מספר ההזמנות וסכום הקניות של כל אחד.</summary>
     public async Task<IActionResult> Customers()
     {
         var customers = await _users.GetUsersInRoleAsync(Roles.Customer);
@@ -274,6 +288,7 @@ public class AdminController : Controller
         return View(model);
     }
 
+    /// <summary>היסטוריית ההזמנות של לקוח מסוים.</summary>
     public async Task<IActionResult> CustomerOrders(string id)
     {
         var user = await _users.FindByIdAsync(id);
@@ -285,6 +300,7 @@ public class AdminController : Controller
     }
 
     // ===================== Orders =====================
+    /// <summary>כל ההזמנות, עם סינון לפי סטטוס.</summary>
     public async Task<IActionResult> Orders(OrderStatus? status)
     {
         var q = _db.Orders.Include(o => o.User).Include(o => o.Items).AsQueryable();
@@ -293,6 +309,7 @@ public class AdminController : Controller
         return View(await q.OrderByDescending(o => o.CreatedAt).ToListAsync());
     }
 
+    /// <summary>פרטי הזמנה לניהול.</summary>
     public async Task<IActionResult> OrderDetails(int id)
     {
         var order = await _db.Orders.Include(o => o.User).Include(o => o.Items).FirstOrDefaultAsync(o => o.Id == id);
@@ -300,6 +317,7 @@ public class AdminController : Controller
         return View(order);
     }
 
+    /// <summary>POST — משנה סטטוס הזמנה (Pending/Processing/Shipped/Delivered).</summary>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateOrderStatus(int id, OrderStatus status)
     {
@@ -317,6 +335,7 @@ public class AdminController : Controller
     }
 
     // ===================== Concurrency demo (for the defense) =====================
+    /// <summary>GET — דף הדגמת המקביליות: בחירת מוצר שיש לו מלאי.</summary>
     [HttpGet]
     public async Task<IActionResult> ConcurrencyDemo()
     {
@@ -327,10 +346,7 @@ public class AdminController : Controller
         return View(model: null);
     }
 
-    /// <summary>
-    /// Two different customers try to buy ALL remaining units of the same product at the same moment,
-    /// each through its own DbContext/connection. Exactly one must succeed and stock must end at 0.
-    /// </summary>
+    /// <summary>POST — שני לקוחות קונים בו-זמנית את כל היחידות שנותרו; מראה שרק אחד מצליח.</summary>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> ConcurrencyDemo(int productId)
     {
@@ -376,16 +392,18 @@ public class AdminController : Controller
     }
 
     // ===================== helpers =====================
+    /// <summary>טוען את רשימת הקטגוריות לתיבת הבחירה בטופס המוצר.</summary>
     private async Task LoadCategoriesAsync() =>
         ViewBag.Categories = new SelectList(await _db.Categories.OrderBy(c => c.Name).ToListAsync(), "Id", "Name");
 
+    /// <summary>מוודא שהקטגוריה שנבחרה קיימת במסד.</summary>
     private async Task ValidateCategoryAsync(int categoryId)
     {
         if (!await _db.Categories.AnyAsync(c => c.Id == categoryId))
             ModelState.AddModelError(nameof(Product.CategoryId), "Please choose an existing category.");
     }
 
-    /// <summary>Saves an uploaded image to wwwroot/images/uploads and returns its URL (or null).</summary>
+    /// <summary>שומר תמונה שהועלתה (JPG/PNG/WEBP/GIF עד 2MB) בשם אקראי ומחזיר את הכתובת שלה.</summary>
     private async Task<string?> SaveImageAsync(IFormFile? file)
     {
         if (file == null || file.Length == 0) return null;

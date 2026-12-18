@@ -1,3 +1,8 @@
+// ======================================================================
+// קובץ: Controllers/AccountController.cs
+// Controller של הרשמה, התחברות והתנתקות (ASP.NET Core Identity).
+// ======================================================================
+
 using AIShop.Models;
 using AIShop.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -12,6 +17,7 @@ public class AccountController : Controller
     private readonly SignInManager<ApplicationUser> _signIn;
     private readonly CartService _cart;
 
+    /// <summary>מקבל את שירותי Identity ואת שירות העגלה דרך Dependency Injection.</summary>
     public AccountController(UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn, CartService cart)
     {
         _users = users;
@@ -19,9 +25,11 @@ public class AccountController : Controller
         _cart = cart;
     }
 
+    /// <summary>GET — מציג את טופס ההרשמה.</summary>
     [HttpGet, AllowAnonymous]
     public IActionResult Register(string? returnUrl = null) => View(new RegisterViewModel { ReturnUrl = returnUrl });
 
+    /// <summary>POST — יוצר משתמש חדש בתפקיד Customer, מחבר אותו ומעביר אליו את עגלת האורח.</summary>
     [HttpPost, AllowAnonymous, ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel vm)
     {
@@ -42,9 +50,11 @@ public class AccountController : Controller
         return RedirectToLocal(vm.ReturnUrl);
     }
 
+    /// <summary>GET — מציג את טופס ההתחברות.</summary>
     [HttpGet, AllowAnonymous]
     public IActionResult Login(string? returnUrl = null) => View(new LoginViewModel { ReturnUrl = returnUrl });
 
+    /// <summary>POST — בודק סיסמה (נעילה אחרי 5 ניסיונות), מחבר ומעביר את עגלת האורח למסד.</summary>
     [HttpPost, AllowAnonymous, ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel vm)
     {
@@ -67,6 +77,7 @@ public class AccountController : Controller
         return RedirectToLocal(vm.ReturnUrl);
     }
 
+    /// <summary>POST — מנתק את המשתמש ומנקה את ה-Session.</summary>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
@@ -75,6 +86,7 @@ public class AccountController : Controller
         return RedirectToAction("Index", "Home");
     }
 
+    /// <summary>דף 403 למשתמש מחובר שאין לו הרשאה.</summary>
     [HttpGet, AllowAnonymous]
     public IActionResult AccessDenied()
     {
@@ -82,6 +94,7 @@ public class AccountController : Controller
         return View();
     }
 
+    /// <summary>מפנה לכתובת חזרה רק אם היא בתוך האתר (מונע Open Redirect).</summary>
     private IActionResult RedirectToLocal(string? returnUrl) =>
         !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)
             ? LocalRedirect(returnUrl)

@@ -1,3 +1,8 @@
+// ======================================================================
+// קובץ: Controllers/HomeController.cs
+// Controller של עמוד הבית ודפי השגיאה (404, 403 וכו').
+// ======================================================================
+
 using AIShop.Data;
 using AIShop.Models;
 using AIShop.Services;
@@ -9,8 +14,10 @@ namespace AIShop.Controllers;
 public class HomeController : Controller
 {
     private readonly AppDbContext _db;
+    /// <summary>מקבל את ה-DbContext דרך Dependency Injection.</summary>
     public HomeController(AppDbContext db) => _db = db;
 
+    /// <summary>עמוד הבית: מונה מוצרים מהמסד, קטגוריות, מוצרים במבצע ומוצרים פופולריים.</summary>
     public async Task<IActionResult> Index()
     {
         var now = DateTime.Now;
@@ -30,7 +37,7 @@ public class HomeController : Controller
         return View(vm);
     }
 
-    /// <summary>Friendly page for HTTP status codes (404, 403, 400, ...).</summary>
+    /// <summary>דף שגיאה ידידותי לפי קוד הסטטוס (מופעל ע"י UseStatusCodePagesWithReExecute).</summary>
     [Route("Home/Status/{code:int}")]
     public IActionResult Status(int code)
     {
@@ -46,6 +53,7 @@ public class HomeController : Controller
         return View("Status");
     }
 
+    /// <summary>דף שגיאה כללי (500) כשנזרקת חריגה שלא טופלה.</summary>
     public IActionResult Error()
     {
         ViewData["Code"] = 500;

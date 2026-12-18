@@ -1,3 +1,4 @@
+@* קובץ: Views/Shared/_Alerts.cshtml — מציג הודעות הצלחה/שגיאה/מידע מ-TempData. *@
 @foreach (var (key, css) in new[] { ("Success", "success"), ("Error", "danger"), ("Info", "info") })
 {
     if (TempData[key] is string msg && !string.IsNullOrEmpty(msg))

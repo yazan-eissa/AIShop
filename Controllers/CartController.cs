@@ -1,3 +1,8 @@
+// ======================================================================
+// קובץ: Controllers/CartController.cs
+// Controller של העגלה. פתוח גם לאורחים; התשלום עצמו דורש התחברות.
+// ======================================================================
+
 using AIShop.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,8 +12,10 @@ namespace AIShop.Controllers;
 public class CartController : Controller
 {
     private readonly CartService _cart;
+    /// <summary>מקבל את שירות העגלה דרך Dependency Injection.</summary>
     public CartController(CartService cart) => _cart = cart;
 
+    /// <summary>מציג את העגלה ומזהיר על מוצרים שאזלו או הוסתרו מאז שנוספו.</summary>
     [HttpGet]
     public async Task<IActionResult> Index()
     {
@@ -25,6 +32,7 @@ public class CartController : Controller
         return View(lines);
     }
 
+    /// <summary>POST — מוסיף מוצר לעגלה (בכפוף למלאי) וחוזר לדף שממנו הגיע הלקוח.</summary>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Add(int productId, int quantity = 1, string? returnUrl = null)
     {
@@ -36,6 +44,7 @@ public class CartController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>POST — משנה כמות של מוצר בעגלה (0 = הסרה).</summary>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(int productId, int quantity)
     {
@@ -44,6 +53,7 @@ public class CartController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>POST — מסיר מוצר מהעגלה.</summary>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Remove(int productId)
     {
@@ -52,7 +62,7 @@ public class CartController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    /// <summary>JSON endpoint used by the navbar badge.</summary>
+    /// <summary>GET — מחזיר JSON עם מספר הפריטים בעגלה.</summary>
     [HttpGet]
     public async Task<IActionResult> Count() => Json(new { count = await _cart.CountAsync() });
 }

@@ -1,3 +1,8 @@
+// ======================================================================
+// קובץ: wwwroot/js/chat.js
+// ווידג'ט עוזר ה-AI בדפדפן. מדבר רק עם השרת שלנו (/Chat/Ask), אף פעם לא ישירות עם ה-AI.
+// ======================================================================
+
 // AI chat widget.
 // Browser --(POST JSON, anti-forgery header)--> /Chat/Ask on OUR server. The browser never calls the AI API.
 (function () {
@@ -10,15 +15,19 @@
     if (!panel || !form) return;
 
     const token = document.querySelector('meta[name="request-verification-token"]')?.content ?? '';
+    // מעצב מספר כמחיר בדולרים.
     const money = v => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+    // פתיחה/סגירה של חלון הצ'אט.
     toggle.addEventListener('click', () => { panel.classList.toggle('d-none'); input.focus(); });
     document.getElementById('chat-close').addEventListener('click', () => panel.classList.add('d-none'));
+    // שיחה חדשה: מוחק את ההיסטוריה בשרת ואת ההודעות במסך.
     document.getElementById('chat-reset').addEventListener('click', async () => {
         await fetch('/Chat/Reset', { method: 'POST', headers: { 'RequestVerificationToken': token } });
         messages.querySelectorAll('.chat-msg:not(:first-child), .chat-products').forEach(m => m.remove());
     });
 
+    // מוסיף בועת הודעה לצ'אט (textContent בלבד — טקסט ה-AI לא מוזרק כ-HTML).
     function addMessage(cls, text) {
         const div = document.createElement('div');
         div.className = 'chat-msg ' + cls;
@@ -29,6 +38,7 @@
     }
 
     // Product cards are built from DATABASE values returned by our server.
+    // מציג כרטיסי מוצר מהנתונים שהשרת החזיר מהמסד (שם, מחיר, מלאי, מפרט).
     function addProducts(products) {
         if (!products || products.length === 0) return;
         const wrap = document.createElement('div');
@@ -80,6 +90,7 @@
         messages.scrollTop = messages.scrollHeight;
     }
 
+    // שליחת שאלה: POST JSON ל-/Chat/Ask עם טוקן anti-forgery, והצגת התשובה או השגיאה (400/503).
     form.addEventListener('submit', async e => {
         e.preventDefault();
         const text = input.value.trim();

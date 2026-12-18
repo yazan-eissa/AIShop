@@ -1,3 +1,9 @@
+// ======================================================================
+// קובץ: Services/PaymentSimulator.cs
+// סימולטור תשלום: ולידציה של פרטי הכרטיס ותוצאה צפויה לפי ארבע הספרות האחרונות.
+// מספר הכרטיס וה-CVV לא נשמרים ולא נכתבים ללוג.
+// ======================================================================
+
 using System.Globalization;
 
 namespace AIShop.Services;
@@ -10,6 +16,7 @@ public class PaymentInput
     public string Cvv { get; set; } = "";
 }
 
+/// <summary>תוצאת החיוב: אושר/נדחה, הודעה וארבע הספרות האחרונות.</summary>
 public record PaymentResult(bool Approved, string Message, string? Last4);
 
 /// <summary>
@@ -21,6 +28,7 @@ public record PaymentResult(bool Approved, string Message, string? Last4);
 /// </summary>
 public class PaymentSimulator
 {
+    /// <summary>בודק שם, 16 ספרות, Luhn, תוקף עתידי ו-CVV של 3 ספרות.</summary>
     public List<string> Validate(PaymentInput input)
     {
         var errors = new List<string>();
@@ -48,6 +56,7 @@ public class PaymentSimulator
         return errors;
     }
 
+    /// <summary>מחייב (מדומה): כרטיס שמסתיים ב-0002 או ב-0069 נדחה, כל השאר מאושר.</summary>
     public PaymentResult Charge(PaymentInput input, decimal amount)
     {
         var digits = new string(input.CardNumber.Where(char.IsDigit).ToArray());
@@ -60,6 +69,7 @@ public class PaymentSimulator
         };
     }
 
+    /// <summary>בדיקת ספרת ביקורת (אלגוריתם Luhn) של מספר הכרטיס.</summary>
     private static bool LuhnValid(string digits)
     {
         int sum = 0; bool dbl = false;

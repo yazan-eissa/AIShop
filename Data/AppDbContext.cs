@@ -1,3 +1,8 @@
+// ======================================================================
+// קובץ: Data/AppDbContext.cs
+// ה-DbContext של EF Core: הטבלאות, הקשרים, האינדקסים הייחודיים ואילוצי ה-CHECK ב-Oracle.
+// ======================================================================
+
 using AIShop.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -7,6 +12,7 @@ namespace AIShop.Data;
 
 public class AppDbContext : IdentityDbContext<ApplicationUser>
 {
+    /// <summary>מקבל את הגדרות החיבור ל-Oracle מ-Program.cs.</summary>
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
     public DbSet<Category> Categories => Set<Category>();
@@ -15,6 +21,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
+    /// <summary>מגדיר את מבנה המסד: אורכי שדות ל-Identity, CHECK על מלאי/מחיר/כמות, CheckoutId ייחודי ו-Restrict על מחיקת מוצר שהוזמן.</summary>
     protected override void OnModelCreating(ModelBuilder b)
     {
         base.OnModelCreating(b); // Identity tables

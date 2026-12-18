@@ -1,3 +1,8 @@
+// ======================================================================
+// קובץ: Services/Ai/AiChatClient.cs
+// לקוח HTTP בצד השרת לשירות AI תואם OpenAI (Groq). המפתח נשאר בשרת ולא מגיע לדפדפן.
+// ======================================================================
+
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
@@ -26,9 +31,11 @@ public class AiDemoState
 
 public class AiUnavailableException : Exception
 {
+    /// <summary>חריגה שמסמנת שה-AI לא זמין (חיבור, timeout, שגיאת HTTP או תשובה לא תקינה).</summary>
     public AiUnavailableException(string message, Exception? inner = null) : base(message, inner) { }
 }
 
+/// <summary>הודעה אחת בשיחה עם ה-AI: תפקיד (system/user/assistant) ותוכן.</summary>
 public record ChatMessage(
     [property: JsonPropertyName("role")] string Role,
     [property: JsonPropertyName("content")] string Content);
@@ -41,6 +48,7 @@ public class AiChatClient
     private readonly AiDemoState _demo;
     private readonly ILogger<AiChatClient> _log;
 
+    /// <summary>מקבל HttpClient, את ההגדרות (כתובת, מודל, מפתח) ואת מתג התקלה; קובע timeout.</summary>
     public AiChatClient(HttpClient http, IOptions<AiOptions> opt, AiDemoState demo, ILogger<AiChatClient> log)
     {
         _http = http;
@@ -50,6 +58,7 @@ public class AiChatClient
         _http.Timeout = TimeSpan.FromSeconds(Math.Clamp(_opt.TimeoutSeconds, 3, 120));
     }
 
+    /// <summary>שולח POST ל-/chat/completions ומחזיר את טקסט התשובה; כל תקלה הופכת ל-AiUnavailableException.</summary>
     public async Task<string> CompleteAsync(IEnumerable<ChatMessage> messages, CancellationToken ct = default)
     {
         if (_demo.SimulateFailure)

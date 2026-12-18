@@ -1,3 +1,8 @@
+// ======================================================================
+// קובץ: Controllers/ChatController.cs
+// Controller של עוזר ה-AI. הדפדפן שולח JSON לכאן, והשרת בלבד מדבר עם שירות ה-AI.
+// ======================================================================
+
 using AIShop.Services.Ai;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,6 +19,7 @@ public class ChatController : Controller
     private readonly ShoppingAssistant _assistant;
     private readonly ILogger<ChatController> _log;
 
+    /// <summary>מקבל את שירות העוזר ואת ה-Logger דרך Dependency Injection.</summary>
     public ChatController(ShoppingAssistant assistant, ILogger<ChatController> log)
     {
         _assistant = assistant;
@@ -21,6 +27,7 @@ public class ChatController : Controller
     }
 
     // POST /Chat/Ask   body: {"message":"Laptop under $800 with 16 GB RAM"}
+    /// <summary>POST /Chat/Ask — מקבל שאלה ב-JSON ומחזיר תשובה (200), שגיאת קלט (400) או AI לא זמין (503).</summary>
     [HttpPost, ValidateAntiForgeryToken]
     [Produces("application/json")]
     public async Task<IActionResult> Ask([FromBody] ChatRequestDto request, CancellationToken ct)
@@ -49,6 +56,7 @@ public class ChatController : Controller
     }
 
     // POST /Chat/Reset → clears the conversation history kept in the session
+    /// <summary>POST /Chat/Reset — מוחק את היסטוריית השיחה מה-Session.</summary>
     [HttpPost, ValidateAntiForgeryToken]
     public IActionResult Reset()
     {

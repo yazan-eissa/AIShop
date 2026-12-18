@@ -1,3 +1,8 @@
+// ======================================================================
+// קובץ: Controllers/ProductsController.cs
+// Controller של הקטלוג: רשימת מוצרים עם חיפוש, סינון ומיון, ודף מוצר בודד.
+// ======================================================================
+
 using AIShop.Data;
 using AIShop.Models;
 using AIShop.Services;
@@ -9,9 +14,11 @@ namespace AIShop.Controllers;
 public class ProductsController : Controller
 {
     private readonly AppDbContext _db;
+    /// <summary>מקבל את ה-DbContext דרך Dependency Injection.</summary>
     public ProductsController(AppDbContext db) => _db = db;
 
     // GET /Products?q=laptop&categoryId=1&minPrice=500&maxPrice=1000&inStock=true&onSale=true&sort=price_asc
+    /// <summary>GET /Products — בונה שאילתת LINQ אחת לפי החיפוש, הסינונים והמיון ומציג את הקטלוג.</summary>
     [HttpGet]
     public async Task<IActionResult> Index([FromQuery] ProductListViewModel vm)
     {
@@ -54,6 +61,7 @@ public class ProductsController : Controller
         return View(vm);
     }
 
+    /// <summary>GET /Products/Details/{id} — דף מוצר. מחזיר 404 אם המוצר לא קיים, נמחק או מוסתר (למי שאינו Admin).</summary>
     [HttpGet]
     public async Task<IActionResult> Details(int id)
     {

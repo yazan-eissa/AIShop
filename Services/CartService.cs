@@ -1,3 +1,9 @@
+// ======================================================================
+// קובץ: Services/CartService.cs
+// שירות העגלה: למשתמש מחובר העגלה נשמרת בטבלת CartItems, לאורח ב-Session.
+// בהתחברות עגלת האורח מועברת למסד.
+// ======================================================================
+
 using System.Security.Claims;
 using System.Text.Json;
 using AIShop.Data;
@@ -6,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AIShop.Services;
 
+/// <summary>שורה בעגלה: מוצר וכמות, עם חישוב מחיר יחידה, הנחה וסה"כ.</summary>
 public record CartLine(Product Product, int Quantity)
 {
     public decimal UnitPrice => Product.CurrentPrice;
@@ -13,6 +20,7 @@ public record CartLine(Product Product, int Quantity)
     public decimal LineTotal => UnitPrice * Quantity;
 }
 
+/// <summary>תוצאה של פעולה: הצליחה או נכשלה, עם הודעת שגיאה.</summary>
 public record OpResult(bool Ok, string? Error = null)
 {
     public static OpResult Success() => new(true);
@@ -32,6 +40,7 @@ public class CartService
     private readonly AppDbContext _db;
     private readonly IHttpContextAccessor _http;
 
+    /// <summary>מקבל את המסד ואת ה-HttpContext (בשביל המשתמש וה-Session).</summary>
     public CartService(AppDbContext db, IHttpContextAccessor http)
     {
         _db = db;
@@ -42,16 +51,19 @@ public class CartService
     private ISession Session => _http.HttpContext!.Session;
 
     // ---------- session helpers ----------
+    /// <summary>קורא את עגלת האורח מה-Session (JSON של מזהה מוצר → כמות).</summary>
     private Dictionary<int, int> ReadGuestCart()
     {
         var json = Session.GetString(SessionKey);
         return string.IsNullOrEmpty(json) ? new() : JsonSerializer.Deserialize<Dictionary<int, int>>(json) ?? new();
     }
 
+    /// <summary>שומר את עגלת האורח ב-Session.</summary>
     private void WriteGuestCart(Dictionary<int, int> cart) =>
         Session.SetString(SessionKey, JsonSerializer.Serialize(cart));
 
     // ---------- queries ----------
+    /// <summary>מחזיר את שורות העגלה עם פרטי המוצרים מהמסד.</summary>
     public async Task<List<CartLine>> GetLinesAsync()
     {
         if (UserId is { } uid)
@@ -68,6 +80,7 @@ public class CartService
         return products.Select(p => new CartLine(p, guest[p.Id])).ToList();
     }
 
+    /// <summary>מחזיר את מספר היחידות בעגלה (למונה בתפריט).</summary>
     public async Task<int> CountAsync()
     {
         if (UserId is { } uid)
@@ -76,6 +89,7 @@ public class CartService
     }
 
     // ---------- commands ----------
+    /// <summary>מוסיף מוצר לעגלה אחרי בדיקה שהוא זמין ושיש מספיק מלאי.</summary>
     public async Task<OpResult> AddAsync(int productId, int quantity)
     {
         if (quantity < 1) return OpResult.Fail("Quantity must be at least 1.");
@@ -97,6 +111,7 @@ public class CartService
         return OpResult.Success();
     }
 
+    /// <summary>מעדכן כמות בעגלה (0 = הסרה) בכפוף למלאי.</summary>
     public async Task<OpResult> UpdateAsync(int productId, int quantity)
     {
         if (quantity <= 0) { await RemoveAsync(productId); return OpResult.Success(); }
@@ -113,6 +128,7 @@ public class CartService
         return OpResult.Success();
     }
 
+    /// <summary>מסיר מוצר מהעגלה.</summary>
     public async Task RemoveAsync(int productId)
     {
         if (UserId is { } uid)
@@ -125,7 +141,7 @@ public class CartService
         WriteGuestCart(cart);
     }
 
-    /// <summary>Called right after login: moves the guest's session cart into the user's DB cart.</summary>
+    /// <summary>אחרי התחברות: מעביר את עגלת האורח מה-Session לטבלת CartItems.</summary>
     public async Task MergeGuestCartAsync(string userId)
     {
         var guest = ReadGuestCart();
@@ -147,6 +163,7 @@ public class CartService
         Session.Remove(SessionKey);
     }
 
+    /// <summary>מחזיר כמה יחידות מהמוצר כבר נמצאות בעגלה.</summary>
     private async Task<int> CurrentQuantityAsync(int productId)
     {
         if (UserId is { } uid)
@@ -155,6 +172,7 @@ public class CartService
         return ReadGuestCart().GetValueOrDefault(productId);
     }
 
+    /// <summary>קובע את הכמות בעגלה (במסד או ב-Session).</summary>
     private async Task SetQuantityInternalAsync(int productId, int quantity)
     {
         if (UserId is { } uid)
