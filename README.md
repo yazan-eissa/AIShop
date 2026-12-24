@@ -1,7 +1,14 @@
-# AIShop — AI-Powered Online Shop (ASP.NET Core MVC + Oracle)
+# AIShop — AI-Powered Online Shop
 
-Introduction to Computer Communications, Project 2027.
-ASP.NET Core 8 MVC · C# · Entity Framework Core 8 with the official Oracle provider · ASP.NET Core Identity · Bootstrap 5.
+An online electronics shop with an AI shopping assistant that recommends only real products from the shop's database.
+Course project, Introduction to Computer Communications.
+
+**Highlights**
+- AI assistant grounded in the product database: every product ID the model returns is checked against the DB, and the shop keeps working when the AI is down
+- Safe checkout: atomic stock update in a transaction, idempotent orders (no double order on a double click) and server-side re-pricing
+- Role-based admin with ASP.NET Core Identity, soft delete that keeps order history, and stock and price rules enforced in code and in DB CHECK constraints
+
+**Stack:** ASP.NET Core 8 MVC · C# · Entity Framework Core 8 (Oracle provider) · ASP.NET Core Identity · Bootstrap 5
 
 ---
 
@@ -26,7 +33,7 @@ CREATE USER AISHOP IDENTIFIED BY AiShop2027 QUOTA UNLIMITED ON USERS;
 GRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, CREATE VIEW,
       CREATE PROCEDURE, CREATE TRIGGER TO AISHOP;
 ```
-Connection string (already in `appsettings.json`):
+Put this connection string in `appsettings.Development.json` (git-ignored):
 `User Id=AISHOP;Password=AiShop2027;Data Source=localhost:1521/XEPDB1;`
 
 ### Option B – Docker (Oracle 23ai Free)
@@ -48,7 +55,7 @@ You can leave `"Oracle:CompatibilityVersion": 21`: it works on 23ai too and stor
 ```bash
 dotnet user-secrets set "Ai:ApiKey" "YOUR_GEMINI_KEY"
 ```
-`Ai:BaseUrl` / `Ai:Model` in `appsettings.json` point to Gemini's OpenAI-compatible endpoint.
+By default `appsettings.json` points to Groq. Any OpenAI-compatible provider in the table below works without code changes.
 Model names change. If you get HTTP 404 from the AI, pick a current *flash* model in Google AI Studio and put it in `Ai:Model`.
 
 If the provider answers HTTP 400 because of `response_format`, set `"Ai:UseJsonMode": false`. The server still extracts the JSON from the reply.
